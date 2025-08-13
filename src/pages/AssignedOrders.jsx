@@ -7,6 +7,26 @@ import { Package } from "lucide-react"
 
 const BACKEND_URL = "http://localhost:5005"
 
+function getCurrentDeliveryIdFromToken() {
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null
+  if (!token) return null
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1] || ""))
+    // Try common claim names your backend might use
+    return (
+      payload.delivery_id ||
+      payload.deliveryId ||
+      payload.user_id ||
+      payload.userId ||
+      payload.sub ||
+      payload.id ||
+      null
+    )
+  } catch {
+    return null
+  }
+}
+
 export default function AssignedOrders() {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -22,32 +42,38 @@ export default function AssignedOrders() {
             "Content-Type": "application/json",
           },
         })
-        const ordersData = response.data.orders || []
 
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
+        // Handle both {orders: [...]} or direct array
+        const ordersData = Array.isArray(response.data)
+          ? response.data
+          : (response.data?.orders || [])
 
-        const filteredAndProcessedOrders = ordersData
-          .filter((order) => {
-            const orderDate = new Date(order.created_at)
-            return (
-              orderDate >= today &&
-              (order.status === "Processing")
-            )
-          })
-          .map((order) => ({
-            ...order,
-            items:
-              order.items?.map((item) => ({
-                ...item,
-                image: item.image?.startsWith("http")
-                  ? item.image
-                  : item.image
-                    ? `${BACKEND_URL}/uploads/products/${item.image}`
-                    : null,
-              })) || [],
-          }))
-        setOrders(filteredAndProcessedOrders)
+        // If backend already returns only this courier's orders, this does nothing harmful.
+        // If backend returns all orders, we filter by the current courier's id from the JWT.
+        const me = getCurrentDeliveryIdFromToken()
+        const onlyMine = me
+          ? ordersData.filter((o) => {
+              const oid =
+                o.delivery_id || o.deliveryId || o.delivery?.id || o.assigned_to || o.assignee_id
+              return String(oid) === String(me)
+            })
+          : ordersData
+
+        // Normalize item image URLs
+        const normalized = onlyMine.map((order) => ({
+          ...order,
+          items:
+            order.items?.map((item) => ({
+              ...item,
+              image: item.image?.startsWith("http")
+                ? item.image
+                : item.image
+                  ? `${BACKEND_URL}/uploads/products/${item.image}`
+                  : null,
+            })) || [],
+        }))
+
+        setOrders(normalized)
       } catch (err) {
         console.error("Fetch failed:", err)
         setError(err.response?.data?.error || "Failed to fetch assigned orders")
@@ -71,9 +97,8 @@ export default function AssignedOrders() {
       })
 
       if (response.ok) {
-        // Update the local state to reflect the status change
-        setOrders((prevOrders) =>
-          prevOrders.map((order) => (order.id === orderId ? { ...order, status: newStatus } : order)),
+        setOrders((prev) =>
+          prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)),
         )
       } else {
         throw new Error("Failed to update status on backend.")
@@ -87,11 +112,11 @@ export default function AssignedOrders() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
       <OrderListDisplay
-        title="Today's Assigned Orders (Pending & Processing)"
+        title="All Assigned Orders"
         orders={orders}
         loading={loading}
         error={error}
-        emptyMessage="No pending or processing assigned orders for today."
+        emptyMessage="No orders assigned to you yet."
         emptyIcon={Package}
         onStatusUpdate={handleStatusUpdate}
       />

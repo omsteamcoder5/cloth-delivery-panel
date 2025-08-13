@@ -7,6 +7,18 @@ import { Clock } from "lucide-react"
 
 const BACKEND_URL = "http://localhost:5005"
 
+function normalizeStatus(s) {
+  return (s || "").toString().trim().toLowerCase()
+}
+
+const allowedStatuses = new Set([
+  "processing",
+  "shipped",
+  "out for delivery",
+  "out_for_delivery",
+  "out-for-delivery",
+])
+
 export default function PendingDeliveries() {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -22,14 +34,14 @@ export default function PendingDeliveries() {
             "Content-Type": "application/json",
           },
         })
-        const ordersData = response.data.orders || []
+
+        // Accept either {orders: [...]} or a raw array
+        const ordersData = Array.isArray(response.data)
+          ? response.data
+          : (response.data?.orders || [])
 
         const filteredAndProcessedOrders = ordersData
-          .filter((order) => 
-            order.status === "Processing" || 
-            order.status === "Out for Delivery" || 
-            order.status === "Shipped"
-          )
+          .filter((order) => allowedStatuses.has(normalizeStatus(order.status)))
           .map((order) => ({
             ...order,
             items:
@@ -42,11 +54,11 @@ export default function PendingDeliveries() {
                     : null,
               })) || [],
           }))
-        
+
         setOrders(filteredAndProcessedOrders)
       } catch (err) {
         console.error("Fetch failed:", err)
-        setError(err.response?.data?.error || "Failed to fetch pending orders")
+        setError(err.response?.data?.error || "Failed to fetch orders")
       } finally {
         setLoading(false)
       }
@@ -82,11 +94,11 @@ export default function PendingDeliveries() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
       <OrderListDisplay
-        title="Pending Deliveries (Processing/Shipped/Out for Delivery)"
+        title="Active Deliveries (Processing / Out for Delivery / Shipped)"
         orders={orders}
         loading={loading}
         error={error}
-        emptyMessage="No pending deliveries found."
+        emptyMessage="No active deliveries found."
         emptyIcon={Clock}
         onStatusUpdate={handleStatusUpdate}
       />

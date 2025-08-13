@@ -22,7 +22,7 @@ const Navbar = ({ deliveryPerson, onLogout }) => {
               <Truck className="h-6 w-6 text-white" />
             </div>
             <div className="flex flex-col">
-              <h1 className="font-bold text-lg text-gray-800 leading-tight">ClothStore DeliveryHub</h1>
+              <h1 className="font-bold text-lg text-gray-800 leading-tight">DeliveryHub</h1>
               <p className="text-xs text-gray-500 mt-0.5">Delivery Partner Panel</p>
             </div>
           </div>
