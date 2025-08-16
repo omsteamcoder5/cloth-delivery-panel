@@ -6,6 +6,8 @@ import NotFound from "../pages/NotFound";
 import Contact from "../pages/Contact";
 import Projects from "../pages/Projects";
 import Gallery from "../pages/Gallery";
+import ProfilePage from "../pages/ProfilePage"; 
+import DeliveredOrders from "../pages/DeliveredOrders";
 
 // Define routes using JSX elements
 const router = createBrowserRouter(
@@ -16,6 +18,8 @@ const router = createBrowserRouter(
       <Route path="contact" element={<Contact />} />
       <Route path="projects" element={<Projects />} />
       <Route path="gallery" element={<Gallery />} />
+      <Route path="profile" element={<ProfilePage />} />
+      <Route path="deliveries" element={<DeliveredOrders />} />
       <Route path="*" element={<NotFound />} />
     </Route>
   )

@@ -16,6 +16,7 @@ import HelpGuidelines from "./pages/HelpGuidelines";
  import MonthlyReport from "./pages/MonthlyReport"; 
 import ReportIssue from "./pages/ReportIssue"; 
  import ContactCustomer from "./pages/ContactCustomer"; 
+import ProfilePage from "./pages/ProfilePage";
 
 export default function App() {
   const [deliveryPerson, setDeliveryPerson] = useState(null);
@@ -69,7 +70,7 @@ export default function App() {
          <Route path="/MonthlyReport" element={<MonthlyReport deliveryPerson={deliveryPerson} />} /> 
 
          <Route path="/ContactCustomer" element={<ContactCustomer deliveryPerson={deliveryPerson} />} /> 
-        
+         <Route path="/profile" element={<ProfilePage deliveryPerson={deliveryPerson} />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
