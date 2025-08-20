@@ -18,7 +18,7 @@ const Sidebar = ({ sidebarItems }) => {
           return;
         }
 
-        const res = await fetch("http://localhost:5005/api/v1/delivery/orders", {
+        const res = await fetch("/api/v1/delivery/orders", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {

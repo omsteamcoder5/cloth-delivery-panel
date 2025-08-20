@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { DollarSign, Calendar, CreditCard, TrendingUp, XCircle } from "lucide-react"
 import axios from "axios"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 export default function Earnings({ deliveryPerson }) {
   const [earnings, setEarnings] = useState({

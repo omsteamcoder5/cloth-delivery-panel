@@ -5,7 +5,7 @@ import axios from "axios"
 import OrderListDisplay from "../components/OrderListDisplay"
 import { XCircle } from "lucide-react"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 export default function CancelledOrders() {
   const [orders, setOrders] = useState([])

@@ -4,7 +4,7 @@ import { useState } from "react"
 import axios from "axios"
 import { XCircle, CheckCircle } from "lucide-react"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 export default function ContactCustomer() {
   const [orderId, setOrderId] = useState("")

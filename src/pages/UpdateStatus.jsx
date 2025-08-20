@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import axios from "axios"
 import { RefreshCw, XCircle, CheckCircle } from "lucide-react"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 export default function UpdateStatus() {
   const [orders, setOrders] = useState([])

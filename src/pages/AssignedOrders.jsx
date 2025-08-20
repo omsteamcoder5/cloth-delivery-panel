@@ -5,7 +5,7 @@ import axios from "axios"
 import OrderListDisplay from "../components/OrderListDisplay"
 import { Package } from "lucide-react"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 function getCurrentDeliveryIdFromToken() {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null

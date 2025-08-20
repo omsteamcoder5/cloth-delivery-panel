@@ -5,7 +5,7 @@ import { FileText, XCircle, Download, TrendingUp, Calendar, Filter, BarChart3 } 
 import axios from "axios"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 export default function MonthlyReport() {
   const [reportData, setReportData] = useState([])

@@ -15,7 +15,7 @@ export default function Login({ onLogin }) {
     setError("")
 
     try {
-      const response = await axios.post("http://localhost:5005/api/v1/delivery/login", { email, password })
+      const response = await axios.post("/api/v1/delivery/login", { email, password })
       console.log(response.data)
       const data = response.data
 

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Package, XCircle } from "lucide-react"
 import { OrderListItem } from "../utils/order-utils"
 
-const BACKEND_URL = "http://localhost:5005" // Ensure this matches your backend URL
+const BACKEND_URL = "" // Ensure this matches your backend URL
 
 export default function OrderListDisplay({
   title,

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import axios from "axios"
 import { Package, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 export default function Dashboard({ deliveryPerson }) {
   const [orders, setOrders] = useState([])

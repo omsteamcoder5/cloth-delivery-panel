@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-const BACKEND_URL = "http://localhost:5005" // Ensure this matches your backend URL
+const BACKEND_URL = "" // Ensure this matches your backend URL
 
 export const getStatusColor = (status) => {
   switch (status) {

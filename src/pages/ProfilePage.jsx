@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react"
 import { User, Mail, Phone, Clock, MapPin, LogOut } from "lucide-react"
 import axios from "axios"
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 export default function ProfilePage() {
   const [profile, setProfile] = useState({
     name: "",

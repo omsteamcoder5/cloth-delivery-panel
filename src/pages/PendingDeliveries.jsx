@@ -5,7 +5,7 @@ import axios from "axios"
 import OrderListDisplay from "../components/OrderListDisplay"
 import { Clock } from "lucide-react"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 function normalizeStatus(s) {
   return (s || "").toString().trim().toLowerCase()

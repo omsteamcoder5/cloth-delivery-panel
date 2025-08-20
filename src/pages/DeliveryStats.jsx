@@ -5,7 +5,7 @@ import { Clock, CheckCircle, XCircle, TrendingUp, Award } from "lucide-react"
 import axios from "axios"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
-const BACKEND_URL = "http://localhost:5005"
+const BACKEND_URL = ""
 
 export default function DeliveryStats({ deliveryPerson }) {
   const [stats, setStats] = useState({
