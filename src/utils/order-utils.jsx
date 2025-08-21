@@ -2,8 +2,31 @@
 
 import { useState } from "react"
 
-const BACKEND_URL = "" // Ensure this matches your backend URL
+// ---------- Image URL helpers (resilient to env/setup) ----------
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
+const API_BASE = BACKEND_URL
+  ? new URL("/api/v1/", BACKEND_URL).toString().replace(/\/$/, "")
+  : "/api/v1";
 
+const IMAGE_PATH = import.meta.env.VITE_IMAGE_URL ;
+const IMAGE_BASE = new URL(IMAGE_PATH, BACKEND_URL || window.location.origin)
+  .toString()
+  .replace(/\/$/, "");
+
+const PLACEHOLDER_IMG = "/placeholder-product.png";
+
+function getProductImageUrl(img) {
+  if (!img) return PLACEHOLDER_IMG;
+  if (/^https?:\/\//i.test(img)) return img; // already absolute
+  const cleanImg = String(img).replace(/^\/+/, "").replace(/^uploads\/products\//, "");
+  return `${IMAGE_BASE}/${cleanImg}`;
+}
+
+
+
+
+
+// ---------- Status helpers ----------
 export const getStatusColor = (status) => {
   switch (status) {
     case "Processing":
@@ -49,7 +72,13 @@ export const formatDate = (dateString) => {
   })
 }
 
-export const OrderListItem = ({ order, expandedOrderId, toggleExpandOrder, handleStatusUpdate }) => {
+// ---------- Order list item ----------
+export const OrderListItem = ({
+  order,
+  expandedOrderId,
+  toggleExpandOrder,
+  handleStatusUpdate,
+}) => {
   const [selectedStatus, setSelectedStatus] = useState(order.status)
   const [isUpdating, setIsUpdating] = useState(false)
   const isExpanded = expandedOrderId === order.id
@@ -74,7 +103,9 @@ export const OrderListItem = ({ order, expandedOrderId, toggleExpandOrder, handl
             <span className="text-xs font-medium text-gray-500 block">Order ID</span>
             <div className="flex items-center space-x-2">
               <span className={`w-2 h-2 rounded-full ${getStatusDotColor(selectedStatus)}`}></span>
-              <span className="font-semibold text-gray-900 text-sm md:text-base truncate">{order.id}</span>
+              <span className="font-semibold text-gray-900 text-sm md:text-base truncate">
+                {order.id}
+              </span>
             </div>
           </div>
 
@@ -111,7 +142,9 @@ export const OrderListItem = ({ order, expandedOrderId, toggleExpandOrder, handl
               value={selectedStatus}
               onChange={handleStatusChange}
               disabled={isUpdating}
-              className={`appearance-none px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(selectedStatus)} focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 pr-8 cursor-pointer`}
+              className={`appearance-none px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(
+                selectedStatus,
+              )} focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 pr-8 cursor-pointer`}
             >
               <option value="Processing">Processing</option>
               <option value="Shipped">Shipped</option>
@@ -142,7 +175,9 @@ export const OrderListItem = ({ order, expandedOrderId, toggleExpandOrder, handl
           </div>
 
           <svg
-            className={`w-5 h-5 text-gray-400 transform transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+            className={`w-5 h-5 text-gray-400 transform transition-transform duration-200 ${
+              isExpanded ? "rotate-180" : ""
+            }`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -156,37 +191,48 @@ export const OrderListItem = ({ order, expandedOrderId, toggleExpandOrder, handl
         <div className="border-t border-gray-200 bg-gray-50">
           <div className="p-6 space-y-6">
             <div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-4">Items ({order.items?.length || 0})</h4>
+              <h4 className="text-lg font-semibold text-gray-900 mb-4">
+                Items ({order.items?.length || 0})
+              </h4>
               <div className="space-y-3">
-                {order.items?.map((item, index) => (
-                  <div key={index} className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
-                    <div className="flex items-start space-x-4">
-                      <img
-                        src={item.image || "/placeholder-product.png"}
-                        alt={item.name}
-                        className="w-16 h-16 object-cover rounded-md border border-gray-200"
-                        onError={(e) => {
-                          e.target.onerror = null
-                          e.target.src = "/placeholder-product.png"
-                        }}
-                      />
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm flex-1">
-                        <div>
-                          <span className="text-gray-500 block">Product</span>
-                          <span className="font-medium text-gray-800">{item.name}</span>
-                        </div>
-                        <div>
-                          <span className="text-gray-500 block">Quantity</span>
-                          <span className="font-medium text-gray-800">{item.quantity}</span>
-                        </div>
-                        <div>
-                          <span className="text-gray-500 block">Price</span>
-                          <span className="font-medium text-gray-800">₹{item.price}</span>
+                {order.items?.map((item, index) => {
+                  // const candidate =
+                  //   item.image ||
+                  //   item.image_url ||
+                  //   item.imageUrl ||
+                  //   item.productImage ||
+                  //   item.product?.image
+                  console.log(order.id,order.items)
+
+                  return (
+                    
+                    <div key={index} className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+                      <div className="flex items-start space-x-4">
+                        <img
+  src={getProductImageUrl(item.image)}
+  alt={item.name}
+  className="w-16 h-16 object-cover rounded-md border border-gray-200"
+/>
+
+
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm flex-1">
+                          <div>
+                            <span className="text-gray-500 block">Product</span>
+                            <span className="font-medium text-gray-800">{item.name}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Quantity</span>
+                            <span className="font-medium text-gray-800">{item.quantity}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Price</span>
+                            <span className="font-medium text-gray-800">₹{item.price}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
 

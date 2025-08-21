@@ -1,10 +1,30 @@
+// Dashboard.jsx
 "use client"
 
 import { useState, useEffect } from "react"
 import axios from "axios"
 import { Package, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react"
 
-const BACKEND_URL = ""
+// ===== API & Image helpers for Vite React (.jsx) =====
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
+const API_BASE = BACKEND_URL
+  ? new URL("/api/v1/", BACKEND_URL).toString().replace(/\/$/, "")
+  : "/api/v1";
+
+const IMAGE_PATH = import.meta.env.VITE_IMAGE_URL ;
+const IMAGE_BASE = new URL(IMAGE_PATH, BACKEND_URL || window.location.origin)
+  .toString()
+  .replace(/\/$/, "");
+
+const PLACEHOLDER_IMG = "/placeholder-product.png";
+
+function getProductImageUrl(img) {
+  if (!img) return PLACEHOLDER_IMG;
+  if (/^https?:\/\//i.test(img)) return img; // already absolute
+  return `${IMAGE_BASE}/${String(img).replace(/^\/+/, "")}`;
+}
+
+// ================================================================
 
 export default function Dashboard({ deliveryPerson }) {
   const [orders, setOrders] = useState([])
@@ -27,7 +47,7 @@ export default function Dashboard({ deliveryPerson }) {
     const fetchOrders = async () => {
       const token = localStorage.getItem("token")
       try {
-        const response = await axios.get(`${BACKEND_URL}/api/v1/delivery/orders`, {
+        const response = await axios.get(`${API_BASE}/delivery/orders`, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
@@ -42,13 +62,16 @@ export default function Dashboard({ deliveryPerson }) {
             items:
               order.items?.map((item) => ({
                 ...item,
-                image: item.image?.startsWith("http")
-                  ? item.image
-                  : item.image
-                    ? `${BACKEND_URL}/uploads/products/${item.image}`
-                    : null,
+                image: getProductImageUrl(
+                  item.image ||
+                  item.image_url ||
+                  item.imageUrl ||
+                  item.productImage ||
+                  item.product?.image
+                ),
               })) || [],
           }))
+
         setOrders(sortedOrders)
         updateFilteredOrders(sortedOrders, "Today")
 
@@ -57,15 +80,15 @@ export default function Dashboard({ deliveryPerson }) {
 
         const newStats = {
           totalOrders: sortedOrders.length,
-          today: sortedOrders.filter((order) => new Date(order.created_at) >= today).length,
+          today: sortedOrders.filter((o) => new Date(o.created_at) >= today).length,
           pending: sortedOrders.filter(
-            (order) =>
-              order.status === "Processing" || order.status === "Shipped" || order.status === "Out for Delivery",
+            (o) =>
+              o.status === "Processing" || o.status === "Shipped" || o.status === "Out for Delivery",
           ).length,
-          delivered: sortedOrders.filter((order) => order.status === "Delivered").length,
-          processing: sortedOrders.filter((order) => order.status === "Processing").length,
-          outForDelivery: sortedOrders.filter((order) => order.status === "Out for Delivery").length,
-          cancelled: sortedOrders.filter((order) => order.status === "Cancelled").length,
+          delivered: sortedOrders.filter((o) => o.status === "Delivered").length,
+          processing: sortedOrders.filter((o) => o.status === "Processing").length,
+          outForDelivery: sortedOrders.filter((o) => o.status === "Out for Delivery").length,
+          cancelled: sortedOrders.filter((o) => o.status === "Cancelled").length,
         }
 
         setStats(newStats)
@@ -107,7 +130,7 @@ export default function Dashboard({ deliveryPerson }) {
 
   const handleStatusUpdate = async (orderId, newStatus) => {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/v1/delivery/orders/${orderId}/status`, {
+      const response = await fetch(`${API_BASE}/delivery/orders/${orderId}/status`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -117,7 +140,9 @@ export default function Dashboard({ deliveryPerson }) {
       })
 
       if (response.ok) {
-        const updatedOrders = orders.map((order) => (order.id === orderId ? { ...order, status: newStatus } : order))
+        const updatedOrders = orders.map((order) =>
+          order.id === orderId ? { ...order, status: newStatus } : order
+        )
 
         setOrders(updatedOrders)
         updateFilteredOrders(updatedOrders, activeFilter)
@@ -138,7 +163,6 @@ export default function Dashboard({ deliveryPerson }) {
             else if (newStatus === "Delivered") updatedStats.delivered++
             else if (newStatus === "Cancelled") updatedStats.cancelled++
 
-            // Update pending count
             updatedStats.pending = updatedOrders.filter(
               (o) => o.status === "Processing" || o.status === "Shipped" || o.status === "Out for Delivery",
             ).length
@@ -268,7 +292,9 @@ export default function Dashboard({ deliveryPerson }) {
                 value={selectedStatus}
                 onChange={handleStatusChange}
                 disabled={isUpdating}
-                className={`appearance-none px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(selectedStatus)} focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 pr-8 cursor-pointer`}
+                className={`appearance-none px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(
+                  selectedStatus,
+                )} focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 pr-8 cursor-pointer`}
               >
                 <option value="Processing">Processing</option>
                 <option value="Shipped">Shipped</option>
@@ -319,12 +345,12 @@ export default function Dashboard({ deliveryPerson }) {
                     <div key={index} className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
                       <div className="flex items-start space-x-4">
                         <img
-                          src={item.image || "/placeholder-product.png"}
+                          src={getProductImageUrl(item.image)}
                           alt={item.name}
                           className="w-16 h-16 object-cover rounded-md border border-gray-200"
                           onError={(e) => {
-                            e.target.onerror = null
-                            e.target.src = "/placeholder-product.png"
+                            e.currentTarget.onerror = null
+                            e.currentTarget.src = PLACEHOLDER_IMG
                           }}
                         />
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm flex-1">

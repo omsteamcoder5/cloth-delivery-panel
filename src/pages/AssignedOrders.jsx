@@ -5,7 +5,8 @@ import axios from "axios"
 import OrderListDisplay from "../components/OrderListDisplay"
 import { Package } from "lucide-react"
 
-const BACKEND_URL = ""
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || ""
+const IMAGE_URL = import.meta.env.VITE_IMAGE_URL || ""
 
 function getCurrentDeliveryIdFromToken() {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null
@@ -68,7 +69,7 @@ export default function AssignedOrders() {
               image: item.image?.startsWith("http")
                 ? item.image
                 : item.image
-                  ? `${BACKEND_URL}/uploads/products/${item.image}`
+                  ? `${IMAGE_URL}/${item.image}`
                   : null,
             })) || [],
         }))

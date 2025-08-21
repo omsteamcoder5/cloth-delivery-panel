@@ -5,7 +5,8 @@ import axios from "axios"
 import OrderListDisplay from "../components/OrderListDisplay"
 import { CheckCircle } from "lucide-react"
 
-const BACKEND_URL = ""
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || ""
+const IMAGE_URL = import.meta.env.VITE_IMAGE_URL || ""
 
 export default function DeliveredOrders() {
   const [orders, setOrders] = useState([])
@@ -34,7 +35,7 @@ export default function DeliveredOrders() {
                 image: item.image?.startsWith("http")
                   ? item.image
                   : item.image
-                    ? `${BACKEND_URL}/uploads/products/${item.image}`
+                    ? `${IMAGE_URL}/${item.image}`
                     : null,
               })) || [],
           }))
